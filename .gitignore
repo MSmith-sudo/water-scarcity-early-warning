@@ -1,0 +1,25 @@
+#Python
+__pycahce__/
+*.py[cod]
+
+#Virtual environments
+venv/
+.venv/
+env/
+
+#Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+#Environment variables
+.env
+
+#IDE configuration
+.vscode/
+
+#Local datasets
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep

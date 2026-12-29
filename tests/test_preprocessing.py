@@ -1,8 +1,10 @@
 import pytest
+from datetime import date
 
 from src.preprocessing import detect_missing_values
 from src.preprocessing import calculate_data_completeness
 from src.preprocessing import is_valid_streamflow
+from src.preprocessing import detect_missing_dates
 
 @pytest.mark.parametrize("readings, expected", [
     ([100, None, 80, None], [1,3]),
@@ -64,3 +66,20 @@ def test_invalid_dataset(readings):
 def test_valid_streamflow_data(reading, expected):
     result = is_valid_streamflow(reading)
     assert result is expected
+
+@pytest.mark.parametrize("dates, expected", [
+    ([], []),
+    ([date(2026, 1, 1)], []),
+    ([date(2026, 1, 1), date(2026, 1, 2), date(2026, 1, 3)], []),
+    ([date(2026, 1, 1), date(2026, 1, 3)], [date(2026, 1, 2)]),
+    ([date(2026, 1, 1), date(2026, 1, 5)], [date(2026, 1, 2), date(2026, 1, 3), date(2026, 1, 4)] ),
+    ([date(2026, 1, 1), date(2026, 1, 4), date(2026, 1, 7)], [date(2026, 1, 2), date(2026, 1, 3), date(2026, 1, 5), date(2026, 1, 6)]),
+    ([date(2026, 1, 30), date(2026, 2, 2)], [date(2026, 1, 31), date(2026, 2, 1)]),
+    ([date(2026, 12, 30), date(2027, 1, 2)], [date(2026, 12, 31), date(2027, 1, 1)]),
+    ([date(2024, 2, 28), date(2024, 3, 1)], [date(2024, 2, 29)]),
+    ([date(2026, 2, 28), date(2026, 3, 1)], [])
+])
+
+def test_date_missing(dates, expected):
+    result = detect_missing_dates(dates)
+    assert result == expected

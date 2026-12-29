@@ -1,4 +1,5 @@
 import math
+from datetime import date, timedelta
 
 def detect_missing_values(readings: list[float | None] ) -> list[int]:
     """
@@ -53,4 +54,29 @@ def is_valid_streamflow(reading: object) -> bool:
     if reading < 0:
         return False
     return True
+
+def detect_missing_dates(dates: list[date]) -> list[date]:
+    """
+    Identify missing calendar dates between consecutive observations.
+
+    Args:
+        dates: A chronologically sorted list of unique observation dates, assuming daily measurements.
+    
+    Returns:
+    A chronological list of missing dates between the earliest and latest supplied observations.
+    """
+    missing_dates = []
+
+    for i in range(len(dates) - 1):
+        current = dates[i]
+        following = dates[i + 1]
+        difference = (following - current).days
+
+        if difference > 1:
+            for offset in range(1, difference):
+                missing_date = current + timedelta(days=offset)
+                missing_dates.append(missing_date)
+    return missing_dates
+
+
     

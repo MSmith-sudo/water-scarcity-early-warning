@@ -5,6 +5,7 @@ from src.preprocessing import detect_missing_values
 from src.preprocessing import calculate_data_completeness
 from src.preprocessing import is_valid_streamflow
 from src.preprocessing import detect_missing_dates
+from src.preprocessing import interpolate_missing_values
 
 @pytest.mark.parametrize("readings, expected", [
     ([100, None, 80, None], [1,3]),
@@ -83,3 +84,38 @@ def test_valid_streamflow_data(reading, expected):
 def test_date_missing(dates, expected):
     result = detect_missing_dates(dates)
     assert result == expected
+
+@pytest.mark.parametrize("original, interpolated", [
+    ([100, None, 200], [100, 150, 200]),
+    ([100, None, None, 160], [100, 120, 140, 160]),
+    ([200, None, None, 140], [200, 180, 160, 140]),
+    ([100, None, 100], [100, 100, 100]),
+    ([0, None, 100], [0, 50, 100]),
+    ([None, 100, 200], [None, 100, 200]),
+    ([100, 200, None], [100, 200, None]),
+    ([None, None, None], [None, None, None]),
+    ([100, None, 50, None, 0], [100, 75, 50, 25, 0]),
+    ([100], [100]),
+    ([10, 20, 30], [10, 20, 30]),
+    ([], [])
+])
+
+def test_interpolated_values(original, interpolated):
+    result = interpolate_missing_values(original)
+    assert result == interpolated
+
+def test_interpolated_preserves_original():
+    readings = [100, None, 200]
+    original = readings.copy()
+
+    interpolate_missing_values(readings)
+
+    assert readings == original
+
+
+def test_interpolated_returns_new_list():
+    readings = [100, 150, 200]
+
+    result = interpolate_missing_values(readings)
+
+    assert result is not readings

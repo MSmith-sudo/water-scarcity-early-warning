@@ -78,5 +78,36 @@ def detect_missing_dates(dates: list[date]) -> list[date]:
                 missing_dates.append(missing_date)
     return missing_dates
 
+def interpolate_missing_values(readings: list[float | None] ) -> list[float | None]:
+    """
+    Estimate missing streamflow measurements using linear interpolation.
+
+    Args:
+        readings: Equally spaced streamflow measurements, where None represents a missing observation.
+    
+    Returns:
+        A new list containing interpolated measurements while preserving leading and trailing missing values.
+    """
+    interpolated = readings.copy()
+    previous = None
+
+    for i, reading in enumerate(readings):
+        if reading is None:
+            continue
+
+        if previous is not None and i - previous > 1:
+            intervals = i - previous
+            difference = reading - readings[previous]
+            rate_of_change = difference/intervals
+
+            for offset in range(1, intervals):
+                estimated_value = readings[previous] + (rate_of_change * offset)
+                interpolated[previous + offset] = estimated_value
+        previous = i
+        
+    return interpolated
+
+
+
 
     

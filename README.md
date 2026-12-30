@@ -129,10 +129,10 @@ The current testing suite contains 29 passing test cases covering:
 
 ### Phase 2 — Data Collection and Preprocessing
 - [ ] Environmental API integration
-- [ ] Historical streamflow data collection
-- [ ] Missing observation detection
-- [ ] Data validation
-- [ ] Data completeness reporting
+- [X] Historical streamflow data collection
+- [X] Missing observation detection
+- [X] Data validation
+- [X] Data completeness reporting
 
 ### Phase 3 — Machine Learning
 - [ ] Exploratory data analysis
